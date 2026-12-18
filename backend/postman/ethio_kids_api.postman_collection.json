@@ -1,0 +1,1488 @@
+{
+  "info": {
+    "_postman_id": "7f8b9e10-1234-4567-89ab-cdef01234567",
+    "name": "Ethio Kids Backend API",
+    "description": "Postman Collection for Ethio Kids Backend. Divided into Mobile APIs (Auth & Parent/Children) and Admin APIs (Dashboard, Users & Creators moderation).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "childId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parentPin",
+      "value": "1234",
+      "type": "string"
+    },
+    {
+      "key": "targetUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "targetCreatorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creatorAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "videoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "uploadUrl",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "storageKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check System Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Mobile APIs",
+      "item": [
+        {
+          "name": "Authentication",
+          "item": [
+            {
+              "name": "Register Parent",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data) {",
+                      "  if (res.data.tokens) {",
+                      "    pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                      "    pm.collectionVariables.set('refreshToken', res.data.tokens.refreshToken);",
+                      "  }",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Abebe Bikila\",\n  \"phone\": \"+251911223344\",\n  \"email\": \"parent@ethio-kids.com\",\n  \"password\": \"Admin@EthioKids2026\",\n  \"parentPin\": \"1234\",\n  \"preferredLang\": \"am\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Register Creator",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"displayName\": \"Ethio Tales Animation Studio\",\n  \"email\": \"creator@ethio-kids.com\",\n  \"phone\": \"+251922334455\",\n  \"password\": \"Creator@EthioKids2026\",\n  \"country\": \"ET\",\n  \"bio\": \"Creating traditional Ethiopian folk animated stories for children.\",\n  \"paymentPref\": \"TELEBIRR\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/register-creator",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "register-creator"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login (Parent / Creator)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                      "  pm.collectionVariables.set('refreshToken', res.data.tokens.refreshToken);",
+                      "  if (res.data.parentProfile && res.data.parentProfile.children && res.data.parentProfile.children.length > 0) {",
+                      "    pm.collectionVariables.set('childId', res.data.parentProfile.children[0].id);",
+                      "  }",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"parent@ethio-kids.com\",\n  \"password\": \"Admin@EthioKids2026\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Refresh Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data) {",
+                      "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                      "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/refresh",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Phone OTP",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('accessToken', res.data.tokens.accessToken);",
+                      "  pm.collectionVariables.set('refreshToken', res.data.tokens.refreshToken);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"+251911223344\",\n  \"code\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/verify-phone",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "verify-phone"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Email",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"parent@ethio-kids.com\",\n  \"code\": \"123456\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/verify-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "verify-email"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Forgot Password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"parent@ethio-kids.com\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/forgot-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "forgot-password"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset Password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"parent@ethio-kids.com\",\n  \"code\": \"123456\",\n  \"newPassword\": \"NewAdmin@EthioKids2026\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/reset-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "reset-password"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Me (Current Profile)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Parent PIN",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pin\": \"{{parentPin}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/verify-pin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "verify-pin"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/auth/logout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Parent & Child Management",
+          "item": [
+            {
+              "name": "Get Parent Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "profile"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Parent Profile",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Abebe Bikila Updated\",\n  \"preferredLang\": \"am\",\n  \"parentPin\": \"1234\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "profile"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "List Child Profiles",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data && res.data.length > 0) {",
+                      "  pm.collectionVariables.set('childId', res.data[0].id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/children",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "children"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Child Profile",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data) {",
+                      "  pm.collectionVariables.set('childId', res.data.id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nickname\": \"Nahom\",\n  \"ageBand\": \"SCHOOL_AGE\",\n  \"languagePref\": \"am\",\n  \"dailyLimitMin\": 90,\n  \"bedtimeStart\": \"20:30\",\n  \"bedtimeEnd\": \"06:00\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/children",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "children"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Child Profile",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nickname\": \"Nahom Bikila\",\n  \"dailyLimitMin\": 120,\n  \"bedtimeStart\": \"21:00\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/children/{{childId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "children",
+                    "{{childId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Child Profile (Requires Parent PIN in Body)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"parentPin\": \"{{parentPin}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/children/{{childId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "children",
+                    "{{childId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Set Parent PIN",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"pin\": \"{{parentPin}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/pin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "pin"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Change Parent PIN",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPin\": \"{{parentPin}}\",\n  \"newPin\": \"5678\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/pin",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "pin"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Reset Parent PIN (with Account Password)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{accessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"password\": \"Admin@EthioKids2026\",\n  \"newPin\": \"{{parentPin}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/mobile/parent/pin/reset",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "mobile",
+                    "parent",
+                    "pin",
+                    "reset"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Creator Studio APIs",
+      "item": [
+        {
+          "name": "Creator Profile",
+          "item": [
+            {
+              "name": "Get Creator Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/creator/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "profile"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Creator Profile",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"displayName\": \"Ethio Tales Studios Updated\",\n  \"bio\": \"Creating traditional Ethiopian folk animated stories for children.\",\n  \"country\": \"ET\",\n  \"paymentPref\": \"TELEBIRR\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/creator/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "profile"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Upload & Ingestion (S3 / MinIO)",
+          "item": [
+            {
+              "name": "Initiate Video Upload (Presigned URL)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data) {",
+                      "  if (res.data.videoId) {",
+                      "    pm.collectionVariables.set('videoId', res.data.videoId);",
+                      "    pm.environment.set('videoId', res.data.videoId);",
+                      "  }",
+                      "  if (res.data.uploadUrl) {",
+                      "    pm.collectionVariables.set('uploadUrl', res.data.uploadUrl);",
+                      "    pm.environment.set('uploadUrl', res.data.uploadUrl);",
+                      "  }",
+                      "  if (res.data.storageKey) {",
+                      "    pm.collectionVariables.set('storageKey', res.data.storageKey);",
+                      "    pm.environment.set('storageKey', res.data.storageKey);",
+                      "  }",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Abebe and Chala Ep 1\",\n  \"videoType\": \"LONG_FORM\",\n  \"contentType\": \"video/mp4\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/creator/uploads/initiate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "uploads",
+                    "initiate"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Complete Video Upload",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"videoId\": \"{{videoId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/creator/uploads/complete",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "uploads",
+                    "complete"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Video Management",
+          "item": [
+            {
+              "name": "Create Video Draft",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.success && res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('videoId', res.data.id);",
+                      "  pm.environment.set('videoId', res.data.id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Abebe and the Magical Tree\",\n  \"description\": \"An engaging Ethiopian bedtime story teaching respect and honesty.\",\n  \"videoType\": \"LONG_FORM\",\n  \"ageBand\": \"PRESCHOOL\",\n  \"language\": \"am\",\n  \"tags\": [\"moral\", \"fairytale\", \"amharic\"],\n  \"monetization\": \"FREE\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/creator/videos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "videos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "List Creator Videos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/creator/videos?page=1&limit=10&status=DRAFT",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "videos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "status",
+                      "value": "DRAFT"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get Video Details by ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/creator/videos/{{videoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "videos",
+                    "{{videoId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update Video Metadata",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Abebe and the Magical Tree (Updated)\",\n  \"description\": \"Updated description with learning objectives.\",\n  \"ageBand\": \"SCHOOL_AGE\",\n  \"language\": \"am\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/creator/videos/{{videoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "videos",
+                    "{{videoId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Submit Video for Review",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/creator/videos/{{videoId}}/submit",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "videos",
+                    "{{videoId}}",
+                    "submit"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Video",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{creatorAccessToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/creator/videos/{{videoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "creator",
+                    "videos",
+                    "{{videoId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Streaming & Playback APIs",
+      "item": [
+        {
+          "name": "Request Playback Stream (Child Profile Context)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "x-child-profile-id",
+                "value": "{{childId}}",
+                "description": "Enforces child age suitability and viewing time checks"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/{{videoId}}/playback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "{{videoId}}",
+                "playback"
+              ]
+            },
+            "description": "Requests signed HLS streaming URL. Verifies parent ownership of active child profile and validates age band classification."
+          },
+          "response": []
+        },
+        {
+          "name": "Request Playback Stream (Creator / Direct Preview)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorAccessToken}}",
+                "description": "Creator or Admin token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/videos/{{videoId}}/playback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "videos",
+                "{{videoId}}",
+                "playback"
+              ]
+            },
+            "description": "Allows creator to preview their own video (even before publishing) or admin to audit content without a child profile context."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin APIs",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.tokens) {",
+                  "  pm.collectionVariables.set('adminAccessToken', res.data.tokens.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@ethio-kids.com\",\n  \"password\": \"Admin@EthioKids2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mobile/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mobile",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Users (with Pagination & Search)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.length > 0) {",
+                  "  pm.collectionVariables.set('targetUserId', res.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?page=1&limit=10&role=PARENT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "role",
+                  "value": "PARENT"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{targetUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{targetUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Status (Suspend / Activate)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SUSPENDED\",\n  \"reason\": \"Policy violation review\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{targetUserId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{targetUserId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Creators (Pending & Approved)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.success && res.data && res.data.length > 0) {",
+                  "  pm.collectionVariables.set('targetCreatorId', res.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/creators?page=1&limit=10&status=PENDING_REVIEW",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "creators"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING_REVIEW"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/creators/{{targetCreatorId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "creators",
+                "{{targetCreatorId}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Incomplete creator identification documents\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/creators/{{targetCreatorId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "creators",
+                "{{targetCreatorId}}",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
