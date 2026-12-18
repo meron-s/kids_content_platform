@@ -43,6 +43,9 @@ coverage/
 ios/Pods/
 **/ios/Pods/
 
+# Large sample videos
+assets/*.mp4
+
 # OS files
 .DS_Store
 **/.DS_Store
