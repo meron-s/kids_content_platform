@@ -1,0 +1,28 @@
+{
+  "name": "kids-content-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kids Content Platform - Polyglot Monorepo (Node.js Backend, Next.js Admin, Flutter Mobile)",
+  "workspaces": [
+    "backend",
+    "admin"
+  ],
+  "scripts": {
+    "build": "npm --prefix backend run build",
+    "stop": "node scripts/stop-all.js",
+    "stop:servers": "node scripts/stop-all.js",
+    "stop:all": "node scripts/stop-all.js --docker",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "start:backend": "npm --prefix backend start",
+    "docker:up": "docker compose -f backend/docker-compose.yml up -d",
+    "docker:down": "docker compose -f backend/docker-compose.yml down",
+    "prisma:studio": "npm --prefix backend run prisma:studio",
+    "prisma:migrate": "npm --prefix backend run prisma:migrate",
+    "prisma:generate": "npm --prefix backend run prisma:generate",
+    "prisma:seed": "npm --prefix backend run prisma:seed",
+    "dev:admin": "npm --prefix admin run dev",
+    "build:admin": "npm --prefix admin run build",
+    "dev:mobile": "cd mobile && flutter run"
+  }
+}

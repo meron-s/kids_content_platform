@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+.next/
+**/.next/
+out/
+**/out/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local documentation & scratch notes
+docs/
+**/docs/
+.superpowers/
+**/.superpowers/
+
+# Logs and test artifacts
+*.log
+coverage/
+**/coverage/
+
+# Flutter / Dart
+.dart_tool/
+**/.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+**/.packages
+*.lock
+!package-lock.json
+ios/Pods/
+**/ios/Pods/
+
+# OS files
+.DS_Store
+**/.DS_Store
+Thumbs.db
